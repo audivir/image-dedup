@@ -316,15 +316,15 @@ pub(crate) fn render_gif_frames(
 
         // pass the buffered reader to the decoder.
         if let Ok(decoder) = GifDecoder::new(reader)
-            && let Ok(decoded_frames) = decoder.into_frames().collect_frames() {
-                for frame in decoded_frames {
-                    let full_img = DynamicImage::ImageRgba8(frame.into_buffer());
-                    let (scaled_img, metadata_opt) =
-                        push_frame(full_img, frames.is_empty(), is_video);
-                    metadata = metadata.or(metadata_opt);
-                    frames.push(scaled_img);
-                }
+            && let Ok(decoded_frames) = decoder.into_frames().collect_frames()
+        {
+            for frame in decoded_frames {
+                let full_img = DynamicImage::ImageRgba8(frame.into_buffer());
+                let (scaled_img, metadata_opt) = push_frame(full_img, frames.is_empty(), is_video);
+                metadata = metadata.or(metadata_opt);
+                frames.push(scaled_img);
             }
+        }
     }
 
     metadata
@@ -352,11 +352,12 @@ pub(crate) fn process_single_image(item: &mut FileMetadata) -> Vec<DynamicImage>
 
     // fallback to static if GIF extraction failed, or if it's a regular PNG/JPG.
     if frames.is_empty()
-        && let Ok(full_img) = image::open(&file_to_open) {
-            let (scaled_img, metadata_opt) = push_frame(full_img, true, item.is_video);
-            metadata = metadata_opt;
-            frames.push(scaled_img);
-        }
+        && let Ok(full_img) = image::open(&file_to_open)
+    {
+        let (scaled_img, metadata_opt) = push_frame(full_img, true, item.is_video);
+        metadata = metadata_opt;
+        frames.push(scaled_img);
+    }
 
     if let Some((w, h, d)) = metadata {
         item.width = w;
@@ -369,10 +370,7 @@ pub(crate) fn process_single_image(item: &mut FileMetadata) -> Vec<DynamicImage>
 
 /// Decodes images across multiple threads using ffmpeg.
 pub(crate) fn process_images(items: &mut Vec<FileMetadata>) -> Vec<Vec<DynamicImage>> {
-    items
-        .par_iter_mut()
-        .map(process_single_image)
-        .collect()
+    items.par_iter_mut().map(process_single_image).collect()
 }
 
 fn decode_item_to_protocols(item: &mut FileMetadata, picker: &Picker) -> Vec<StatefulProtocol> {
