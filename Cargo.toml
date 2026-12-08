@@ -4,6 +4,11 @@ version = "0.1.0"
 edition = "2024"
 description = "Terminal UI for finding and removing duplicate images and videos, and sorting media, built on czkawka_core."
 
+[features]
+default = []
+heif = ["czkawka_core/heif"]
+no_colors = []
+
 [dependencies]
 clap = { version = "4.5", features = ["color", "derive"] }
 
@@ -27,11 +32,6 @@ ratatui-image = {
   ]
 }
 rayon = "1.12"
-
-[features]
-default = []
-heif = ["czkawka_core/heif"]
-no_colors = []
 
 [profile.release]
 debug = false

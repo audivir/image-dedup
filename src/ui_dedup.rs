@@ -293,20 +293,21 @@ fn draw_ui(f: &mut ratatui::Frame, app: &mut DedupApp) {
 
         let mut rendered = false;
         if let Some(protocols_group) = preloaded_protocols.as_mut()
-            && let Some(protocols) = protocols_group.get_mut(i) {
-                if !protocols.is_empty() {
-                    // animate by selecting frame based on UI tick.
-                    let frame_idx = app.app.animation_tick % protocols.len();
-                    if let Some(protocol) = protocols.get_mut(frame_idx) {
-                        let image_widget = StatefulImage::new();
-                        f.render_stateful_widget(image_widget, inner_area, protocol);
-                        rendered = true;
-                    }
-                } else if item.is_video {
-                    f.render_widget(Paragraph::new("Loading video thumbnail..."), inner_area);
+            && let Some(protocols) = protocols_group.get_mut(i)
+        {
+            if !protocols.is_empty() {
+                // animate by selecting frame based on UI tick.
+                let frame_idx = app.app.animation_tick % protocols.len();
+                if let Some(protocol) = protocols.get_mut(frame_idx) {
+                    let image_widget = StatefulImage::new();
+                    f.render_stateful_widget(image_widget, inner_area, protocol);
                     rendered = true;
                 }
+            } else if item.is_video {
+                f.render_widget(Paragraph::new("Loading video thumbnail..."), inner_area);
+                rendered = true;
             }
+        }
 
         if !rendered {
             f.render_widget(Paragraph::new("Loading..."), inner_area);

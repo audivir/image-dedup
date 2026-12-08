@@ -102,8 +102,6 @@ where
 
     connect_progress(&progress_receiver);
 
-
-
     calculate_thread
         .join()
         .expect("Failed to join calculation thread")
